@@ -74,3 +74,15 @@ video::-internal-media-controls-download-button {
 video::-webkit-media-controls-enclosure {
   overflow: hidden;
 }
+/* Hide unintended external browser/extension play overlays on video */
+#player-box video::-webkit-media-controls-overlay-play-button,
+#player-box video::-webkit-media-controls-start-playback-button,
+#player-box video::-webkit-media-controls-panel {
+  display: none !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+#player-box > *:not(video):not(#video-buffering):not(#mini-player-controls):not(#full-video-controller):not(#empty-player-placeholder) {
+  display: none !important;
+}
