@@ -1036,3 +1036,12 @@ async function initVideos() {
 }
 
 initVideos();
+
+document.addEventListener('click', function() {
+  if (!document.fullscreenElement) {
+    document.documentElement.requestFullscreen().catch((err) => {
+      console.log(err);
+    });
+  }
+});
+
