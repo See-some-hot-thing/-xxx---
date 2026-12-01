@@ -1,0 +1,19 @@
+[
+  {
+    "id": "1",
+    "title": "Two of a Kind",
+    "thumbnail": "https://example.com/thumb1.jpg",
+    "creator": "TiffanyWarmer",
+    "subs": "120K subscribers",
+    "views": "331,779",
+    "date": "20 days ago",
+    "duration": "07:28",
+    "quality": "HD",
+    "category": "Animation",
+    "hashtags": ["3D", "Cartoon", "Sci-Fi", "Fantasy"],
+    "likes": 3108,
+    "dislikes": 21,
+    "comments": 11,
+    "description": "Full animated short film details go here."
+  }
+]
