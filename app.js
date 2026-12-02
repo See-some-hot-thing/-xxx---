@@ -267,6 +267,7 @@ function syncStickyStackPositions() {
   const header = document.getElementById("main-top-header");
   const topBanner = document.getElementById("top-banner-ad");
   const playerSection = document.getElementById("player-sentinel");
+  const descSection = document.getElementById("video-desc-section");
 
   if (!header || !topBanner || !playerSection) return;
 
@@ -274,7 +275,13 @@ function syncStickyStackPositions() {
   topBanner.style.top = `${headerH}px`;
 
   const bannerH = Math.round(topBanner.getBoundingClientRect().height || 67);
-  playerSection.style.top = `${headerH + bannerH}px`;
+  const playerTop = headerH + bannerH;
+  playerSection.style.top = `${playerTop}px`;
+
+  if (descSection && !descSection.classList.contains("hidden")) {
+    const playerH = Math.round(playerSection.getBoundingClientRect().height || 0);
+    descSection.style.top = `${playerTop + playerH}px`;
+  }
 }
 
 function setupPlayerControls() {
