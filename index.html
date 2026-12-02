@@ -55,12 +55,7 @@
     </div>
   </div>
 
-  <!-- TOP BANNER AD SLOT (320x50 - Normal Scroll) -->
-  <div id="top-banner-ad" class="w-full flex justify-center items-center py-2 bg-[#090C12] border-b border-[#1E2636]">
-    <div id="banner-320x50-slot" class="w-[320px] h-[50px] flex items-center justify-center overflow-hidden rounded"></div>
-  </div>
-
-  <!-- Tag & Category Pills Above Video Player -->
+  <!-- Tag & Category Pills Above Sticky Ad + Video Stack -->
   <section id="top-tags-section" class="max-w-4xl mx-auto px-3 py-2 bg-[#0D111A] border-b border-[#1E2636]">
     <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
       <span id="video-category-pill" onclick="filterByCategory(this.dataset.cat || 'All')" data-cat="All" class="vs-pill cursor-pointer">All</span>
@@ -69,8 +64,13 @@
     </div>
   </section>
 
-  <!-- Sticky Video Player Below Navbar -->
-  <section id="player-sentinel" class="sticky top-[57px] z-30 w-full max-w-4xl mx-auto px-0 sm:px-3 bg-[#0B0E14]">
+  <!-- Sticky Top Banner Ad (320x50) Below Navbar -->
+  <div id="top-banner-ad" class="sticky top-[57px] z-30 w-full flex justify-center items-center py-2 bg-[#090C12]/95 backdrop-blur-md border-b border-[#1E2636] shadow">
+    <div id="banner-320x50-slot" class="w-[320px] h-[50px] flex items-center justify-center overflow-hidden rounded"></div>
+  </div>
+
+  <!-- Sticky Video Player Below Top Banner Ad -->
+  <section id="player-sentinel" class="sticky top-[124px] z-20 w-full max-w-4xl mx-auto px-0 sm:px-3 bg-[#0B0E14]">
     <div id="player-slot-wrapper" class="relative w-full aspect-video bg-black overflow-hidden border-b sm:border border-[#232C3D] sm:rounded-lg shadow-lg">
       <div id="player-box" class="w-full h-full bg-black overflow-hidden relative">
         <video
@@ -207,8 +207,10 @@
     </div>
   </section>
 
-  <!-- Sticky Channel Bar Right Below Video Player -->
-  <section id="channel-sticky-bar" class="sticky top-[257px] z-20 max-w-4xl mx-auto px-3 py-2 bg-[#111724]/95 backdrop-blur-md border-b border-[#232C3D] shadow">
+  <!-- Normal Scrolling Channel Bar & Video Title Below Video Player -->
+  <section id="video-details-section" class="max-w-4xl mx-auto px-3 pt-3 pb-2.5 bg-[#0F141F] border-b border-[#232C3D] hidden">
+    <h1 id="video-title" class="text-lg sm:text-xl font-bold text-white leading-snug tracking-tight mb-2"></h1>
+
     <div class="inline-flex items-center bg-[#161D2B] border border-[#293449] rounded-md overflow-hidden">
       <img id="channel-avatar" alt="Channel Avatar" class="w-7 h-7 object-cover bg-slate-800 shrink-0" src="" />
       <span id="channel-name" class="px-2.5 py-1 text-xs font-semibold text-slate-100 truncate max-w-[150px]"></span>
@@ -216,11 +218,6 @@
         Subscribe
       </button>
     </div>
-  </section>
-
-  <!-- Video Title Below Sticky Channel Bar -->
-  <section id="video-details-section" class="max-w-4xl mx-auto px-3 pt-3 pb-2.5 bg-[#0F141F] border-b border-[#232C3D] hidden">
-    <h1 id="video-title" class="text-lg sm:text-xl font-bold text-white leading-snug tracking-tight"></h1>
   </section>
 
   <!-- Action Bar (Like / Dislike / Favorite / Comments / Share / Report) -->
