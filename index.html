@@ -1,60 +1,327 @@
-html {
-  scroll-behavior: smooth;
-}
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>VIDEOSHARE - Watch</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body oncontextmenu="return false;" class="bg-[#0B0E14] text-slate-100 font-sans pb-10 antialiased selection:bg-[#F59E0B] selection:text-black select-none">
 
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
-}
+  <!-- Top Brand Header -->
+  <header id="main-top-header" class="sticky top-0 z-40 bg-[#111622]/95 backdrop-blur-md border-b border-[#232C3D] px-3 py-2.5 flex items-center justify-between shadow-md">
+    <div onclick="resetFilters()" class="flex items-center space-x-2 cursor-pointer">
+      <div class="w-9 h-9 rounded-full bg-gradient-to-tr from-[#F59E0B] to-[#EA580C] flex items-center justify-center text-xl shadow-md shadow-amber-500/20">
+        🐹
+      </div>
+      <span class="font-black tracking-tight text-lg text-[#F59E0B] uppercase">VIDEO<span class="text-white">SHARE</span></span>
+    </div>
 
-.no-scrollbar {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
-}
+    <div class="flex items-center space-x-2.5 text-slate-300">
+      <button onclick="toggleSearch()" aria-label="Search" class="p-2 bg-[#1A2232] hover:bg-[#232D42] border border-[#2A3548] rounded-full active:scale-95 transition" type="button">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+          <circle cx="11" cy="11" r="7.5"></circle>
+          <line x1="20" y1="20" x2="16.5" y2="16.5"></line>
+        </svg>
+      </button>
 
-.line-clamp-2 {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
+      <button onclick="showToast('No new notifications')" aria-label="Notifications" class="relative p-2 bg-[#1A2232] hover:bg-[#232D42] border border-[#2A3548] rounded-full active:scale-95 transition" type="button">
+        <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
+          <path d="M12 22a2.2 2.2 0 0 0 2.2-2.2h-4.4A2.2 2.2 0 0 0 12 22zm7-6V11a7 7 0 0 0-5.5-6.84V3.5a1.5 1.5 0 0 0-3 0v.66A7 7 0 0 0 5 11v5l-2 2v1h18v-1l-2-2z"></path>
+        </svg>
+        <span class="w-2 h-2 bg-[#F59E0B] rounded-full absolute top-1.5 right-1.5"></span>
+      </button>
 
-/* Dark Theme Category & Tag Pills */
-.vs-pill {
-  background-color: #182030;
-  color: #cbd5e1;
-  font-size: 12px;
-  font-weight: 600;
-  padding: 4px 10px;
-  border-radius: 5px;
-  white-space: nowrap;
-  border: 1px solid #2A3548;
-  transition: all 0.15s ease;
-}
+      <button onclick="toggleCategoryDrawer()" aria-label="Menu" class="p-2 bg-[#1A2232] hover:bg-[#232D42] border border-[#2A3548] rounded-full active:scale-95 transition" type="button">
+        <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
+          <path d="M3 6h18v2.2H3V6zm0 5h18v2.2H3V11zm0 5h18v2.2H3V16z"></path>
+        </svg>
+      </button>
+    </div>
+  </header>
 
-.vs-pill.active,
-.vs-pill:hover {
-  background-color: #F59E0B;
-  color: #0B0E14;
-  border-color: #F59E0B;
-}
+  <!-- Expandable Search Bar -->
+  <div id="search-bar-wrapper" class="hidden px-3 py-2 bg-[#111622] border-b border-[#232C3D]">
+    <div class="max-w-4xl mx-auto relative flex items-center">
+      <input
+        id="search-input"
+        oninput="handleSearch(this.value)"
+        type="text"
+        placeholder="Search videos, creators, or tags..."
+        class="w-full bg-[#182030] text-xs sm:text-sm text-white placeholder-slate-400 rounded-lg px-3.5 pr-8 py-2 border border-[#2A3548] focus:border-[#F59E0B] focus:ring-0 focus:outline-none select-text"
+      />
+      <button onclick="clearSearch()" class="absolute right-2.5 text-slate-400 hover:text-[#F59E0B] text-xs font-bold" type="button">✕</button>
+    </div>
+  </div>
 
-video::-internal-media-controls-download-button {
-  display: none;
-}
+  <!-- TOP BANNER AD SLOT (320x50) -->
+  <div id="top-banner-ad" class="w-full flex justify-center items-center py-2 bg-[#090C12] border-b border-[#1E2636]">
+    <div id="banner-320x50-slot" class="w-[320px] h-[50px] flex items-center justify-center overflow-hidden rounded"></div>
+  </div>
 
-video::-webkit-media-controls-enclosure {
-  overflow: hidden;
-}
+  <!-- Tag & Category Pills Above Video Player -->
+  <section id="top-tags-section" class="max-w-4xl mx-auto px-3 py-2 bg-[#0D111A] border-b border-[#1E2636]">
+    <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+      <span id="video-category-pill" onclick="filterByCategory(this.dataset.cat || 'All')" data-cat="All" class="vs-pill cursor-pointer">All</span>
+      <span id="video-quality-pill" class="vs-pill">HD Videos</span>
+      <div id="video-hashtags" class="contents"></div>
+    </div>
+  </section>
 
-/* Hide unintended external browser/extension play overlays on video */
-#player-box video::-webkit-media-controls-overlay-play-button,
-#player-box video::-webkit-media-controls-start-playback-button,
-#player-box video::-webkit-media-controls-panel {
-  display: none !important;
-  opacity: 0 !important;
-  pointer-events: none !important;
-}
+  <!-- Sticky Video Player Below Navbar -->
+  <section id="player-sentinel" class="sticky top-[57px] z-30 w-full max-w-4xl mx-auto px-0 sm:px-3 bg-[#0B0E14]">
+    <div id="player-slot-wrapper" class="relative w-full aspect-video bg-black overflow-hidden border-b sm:border border-[#232C3D] sm:rounded-lg shadow-lg">
+      <div id="player-box" class="w-full h-full bg-black overflow-hidden relative">
+        <video
+          id="main-video-player"
+          class="w-full h-full object-contain bg-black hidden pointer-events-none"
+          autoplay
+          playsinline
+          preload="auto"
+          controlsList="nodownload"
+          disablePictureInPicture
+          oncontextmenu="return false;">
+          Your browser does not support the HTML5 video tag.
+        </video>
 
-#player-box > *:not(video):not(#video-buffering):not(#full-video-controller):not(#empty-player-placeholder) {
-  display: none !important;
-}
+        <!-- Buffering Spinner -->
+        <div id="video-buffering" class="hidden absolute inset-0 z-10 flex items-center justify-center bg-black/45 pointer-events-none">
+          <div class="w-8 h-8 rounded-full border-2 border-white/25 border-t-[#F59E0B] animate-spin"></div>
+        </div>
+
+        <!-- Custom Video Controller Overlay -->
+        <div id="full-video-controller" onclick="handleControllerBackdropClick(event)" class="hidden absolute inset-0 z-20 flex flex-col justify-between bg-gradient-to-b from-black/70 via-black/25 to-black/85 px-3 py-2 text-white">
+          <div class="flex items-center justify-between gap-2">
+            <p id="overlay-video-title" class="text-xs font-semibold text-white truncate"></p>
+            <div class="flex items-center space-x-1.5 shrink-0">
+              <button
+                id="speed-toggle-btn"
+                onclick="cyclePlaybackSpeed(event)"
+                class="px-2 py-0.5 rounded bg-black/65 hover:bg-black/85 text-[11px] font-bold text-[#F59E0B] border border-white/20 transition"
+                type="button">
+                1x
+              </button>
+              <button
+                onclick="scrollToPlayerTop(event)"
+                aria-label="Scroll to Top"
+                class="w-7 h-7 rounded bg-black/65 hover:bg-black/85 flex items-center justify-center border border-white/20 transition"
+                type="button">
+                <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
+                  <path d="M7 14l5-5 5 5z"></path>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Center Prev / Play / Next Controls -->
+          <div class="flex items-center justify-between px-2 sm:px-6 my-auto">
+            <button
+              onclick="seekBySeconds(-10, event)"
+              aria-label="Rewind 10s"
+              class="text-white/90 hover:text-[#F59E0B] active:scale-90 transition"
+              type="button">
+              <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24">
+                <path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"></path>
+              </svg>
+            </button>
+
+            <button
+              onclick="handlePlayPauseClick(event)"
+              aria-label="Play or Pause"
+              class="w-12 h-12 rounded-full bg-black/65 hover:bg-[#F59E0B] hover:text-black flex items-center justify-center border border-white/25 active:scale-95 transition"
+              type="button">
+              <svg class="ctrl-icon-play w-5 h-5 fill-current ml-0.5" viewBox="0 0 24 24">
+                <path d="M8 5v14l11-7z"></path>
+              </svg>
+              <svg class="ctrl-icon-pause w-5 h-5 fill-current hidden" viewBox="0 0 24 24">
+                <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"></path>
+              </svg>
+            </button>
+
+            <button
+              onclick="playNextVideo(event)"
+              aria-label="Next Video"
+              class="text-white/90 hover:text-[#F59E0B] active:scale-90 transition"
+              type="button">
+              <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24">
+                <path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"></path>
+              </svg>
+            </button>
+          </div>
+
+          <!-- Bottom Stats + Seek Bar + Quality -->
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-xs font-semibold text-white/95">
+              <div class="flex items-center space-x-3">
+                <span class="inline-flex items-center space-x-1">
+                  <svg class="w-3.5 h-3.5 fill-current text-[#F59E0B]" viewBox="0 0 24 24">
+                    <path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17a5 5 0 1 1 0-10 5 5 0 0 1 0 10z"></path>
+                  </svg>
+                  <span id="player-views-label">0</span>
+                </span>
+
+                <span class="inline-flex items-center space-x-1 font-mono">
+                  <svg class="w-3.5 h-3.5 fill-none stroke-current text-[#F59E0B]" stroke-width="2" viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="9"></circle>
+                    <path d="M12 7v5l3 2"></path>
+                  </svg>
+                  <span id="player-duration-label">0:00</span>
+                </span>
+              </div>
+
+              <div class="flex items-center space-x-2 text-[11px]">
+                <button onclick="toggleMute(event)" class="hover:text-[#F59E0B] transition" type="button" aria-label="Mute or Unmute">
+                  <span id="icon-vol-on">🔊</span>
+                  <span id="icon-vol-off" class="hidden">🔇</span>
+                </button>
+                <span id="quality-label" class="font-semibold text-[#F59E0B]">Auto</span>
+                <button onclick="toggleFullscreen(event)" class="hover:text-[#F59E0B] transition" type="button" aria-label="Fullscreen">⛶</button>
+              </div>
+            </div>
+
+            <div class="flex items-center space-x-2 text-[11px] font-mono text-gray-200">
+              <span id="current-time-label">0:00</span>
+              <input
+                id="seek-progress-bar"
+                oninput="handleSeekInput(this.value, event)"
+                onchange="handleSeekInput(this.value, event)"
+                onclick="event.stopPropagation()"
+                type="range"
+                min="0"
+                max="100"
+                step="0.1"
+                value="0"
+                class="flex-1 h-1.5 bg-white/30 rounded-lg appearance-none cursor-pointer accent-[#F59E0B]"
+              />
+              <span id="total-duration-label">0:00</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="empty-player-placeholder" class="w-full h-full flex flex-col items-center justify-center text-center p-4 bg-[#111622]">
+          <p class="text-sm font-bold text-slate-200 mb-1">Loading Video...</p>
+          <p class="text-xs text-slate-400">Reading <code class="text-[#F59E0B]">information.json</code> &amp; Stream...</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Sticky Channel Bar Right Below Video Player -->
+  <section id="channel-sticky-bar" class="sticky top-[257px] sm:top-[530px] z-20 max-w-4xl mx-auto px-3 py-2 bg-[#111724]/95 backdrop-blur-md border-b border-[#232C3D] shadow">
+    <div class="inline-flex items-center bg-[#161D2B] border border-[#293449] rounded-md overflow-hidden">
+      <img id="channel-avatar" alt="Channel Avatar" class="w-7 h-7 object-cover bg-slate-800 shrink-0" src="" />
+      <span id="channel-name" class="px-2.5 py-1 text-xs font-semibold text-slate-100 truncate max-w-[150px]"></span>
+      <button id="subscribe-btn" onclick="toggleSubscribe()" class="bg-[#F59E0B] hover:bg-[#D97706] text-black text-xs font-bold px-2.5 py-1.5 transition" type="button">
+        Subscribe
+      </button>
+    </div>
+  </section>
+
+  <!-- Video Title Below Sticky Channel Bar -->
+  <section id="video-details-section" class="max-w-4xl mx-auto px-3 pt-3 pb-2.5 bg-[#0F141F] border-b border-[#232C3D] hidden">
+    <h1 id="video-title" class="text-lg sm:text-xl font-bold text-white leading-snug tracking-tight"></h1>
+  </section>
+
+  <!-- Action Bar (Like / Dislike / Favorite / Comments / Share / Report) -->
+  <section id="video-actions-section" class="max-w-4xl mx-auto px-3 py-2.5 bg-[#121824] border-b border-[#232C3D] hidden">
+    <div class="grid grid-cols-6 gap-1 text-center text-[11px] font-medium text-slate-300">
+      <button id="like-btn" onclick="toggleLike()" class="flex flex-col items-center justify-center py-1 rounded hover:bg-white/5 active:scale-95 transition" type="button">
+        <svg id="like-icon" class="w-5 h-5 fill-slate-300 mb-0.5 transition" viewBox="0 0 24 24">
+          <path d="M1 21h4V9H1v12zm22-11c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2z"></path>
+        </svg>
+        <span id="like-count" class="text-[11px] font-semibold">0</span>
+      </button>
+
+      <button id="dislike-btn" onclick="toggleDislike()" class="flex flex-col items-center justify-center py-1 rounded hover:bg-white/5 active:scale-95 transition" type="button">
+        <svg id="dislike-icon" class="w-5 h-5 fill-slate-300 mb-0.5 transition" viewBox="0 0 24 24">
+          <path d="M15 3H6c-.83 0-1.54.5-1.84 1.22l-3.02 7.05c-.09.23-.14.47-.14.73v2c0 1.1.9 2 2 2h6.31l-.95 4.57-.03.32c0 .41.17.79.44 1.06L9.83 23l6.59-6.59c.36-.36.58-.86.58-1.41V5c0-1.1-.9-2-2-2zm4 0v12h4V3h-4z"></path>
+        </svg>
+        <span id="dislike-count" class="text-[11px] font-semibold">0</span>
+      </button>
+
+      <button id="fav-btn" onclick="toggleFavorite()" class="flex flex-col items-center justify-center py-1 rounded hover:bg-white/5 active:scale-95 transition" type="button">
+        <svg id="fav-icon" class="w-5 h-5 fill-slate-300 mb-0.5 transition" viewBox="0 0 24 24">
+          <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"></path>
+        </svg>
+        <span class="text-[11px]">Favorite</span>
+      </button>
+
+      <button onclick="toggleDescription()" class="flex flex-col items-center justify-center py-1 rounded hover:bg-white/5 active:scale-95 transition" type="button">
+        <svg class="w-5 h-5 fill-slate-300 mb-0.5" viewBox="0 0 24 24">
+          <path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"></path>
+        </svg>
+        <span id="comment-badge-count" class="text-[11px] font-semibold">11</span>
+      </button>
+
+      <button id="share-btn" onclick="shareCurrentVideo()" class="flex flex-col items-center justify-center py-1 rounded hover:bg-white/5 active:scale-95 transition" type="button">
+        <svg class="w-5 h-5 fill-slate-300 mb-0.5" viewBox="0 0 24 24">
+          <path d="M14 9V5l8 7-8 7v-4.1c-5 0-8.5 1.6-11 5.1 1-5 4-10 11-11z"></path>
+        </svg>
+        <span class="text-[11px]">Share</span>
+      </button>
+
+      <button onclick="showToast('Report submitted. Thank you!')" class="flex flex-col items-center justify-center py-1 rounded hover:bg-white/5 active:scale-95 transition" type="button">
+        <svg class="w-5 h-5 fill-slate-300 mb-0.5" viewBox="0 0 24 24">
+          <path d="M14.4 6L14 4H5v17h2v-7h5.6l.4 2h7V6z"></path>
+        </svg>
+        <span class="text-[11px]">Report</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- Creator & Expandable Description ("About video") -->
+  <section id="video-desc-section" class="max-w-4xl mx-auto px-3 py-2.5 bg-[#0F141F] border-b border-[#232C3D] hidden">
+    <div class="flex items-start space-x-2.5">
+      <img id="desc-channel-avatar" alt="Creator" class="w-11 h-11 rounded-md object-cover border border-[#2C374E] bg-slate-800 shrink-0" src="" />
+      <div class="flex-1 min-w-0">
+        <div id="desc-creator-name" class="text-sm font-bold text-white leading-tight"></div>
+        <div class="flex items-center space-x-2 text-xs text-slate-400 mt-0.5">
+          <span id="video-date"></span>
+          <button onclick="toggleDescription()" class="inline-flex items-center font-semibold text-[#F59E0B] hover:underline" type="button">
+            <span>About video</span>
+            <span id="desc-toggle-arrow" class="ml-1 text-[10px]">▾</span>
+          </button>
+        </div>
+        <div id="video-views-inline" class="text-[11px] text-slate-400 mt-0.5"></div>
+      </div>
+    </div>
+
+    <div id="video-desc-panel" class="hidden mt-2.5 pt-2.5 border-t border-[#232C3D] text-xs text-slate-300 leading-relaxed">
+      <p id="video-description"></p>
+    </div>
+  </section>
+
+  <!-- MIDDLE BANNER AD SLOT (300x250) -->
+  <div id="middle-banner-ad" class="max-w-4xl mx-auto px-3 my-3 flex justify-center">
+    <div id="banner-300x250-slot" class="w-[300px] h-[250px] flex items-center justify-center overflow-hidden rounded-lg bg-[#141A27] border border-[#232C3D]"></div>
+  </div>
+
+  <!-- Up Next Recommendations Feed (2 Videos Per Row) -->
+  <section class="max-w-4xl mx-auto px-3 pt-1">
+    <div class="flex items-center justify-between mb-2.5">
+      <div class="flex items-center space-x-2">
+        <h2 class="text-sm font-bold text-white uppercase tracking-wide">Up Next</h2>
+        <span id="queue-count" class="text-[10px] bg-[#F59E0B]/20 text-[#F59E0B] border border-[#F59E0B]/40 font-bold px-2 py-0.5 rounded">0 Videos</span>
+      </div>
+
+      <div class="flex items-center space-x-1.5 text-xs">
+        <button onclick="setFeedFilter('all')" data-feed="all" class="feed-pill vs-pill active" type="button">All</button>
+        <button onclick="setFeedFilter('favorites')" data-feed="favorites" class="feed-pill vs-pill" type="button">Favorites</button>
+      </div>
+    </div>
+
+    <div id="recommendations-list" class="grid grid-cols-2 gap-2.5"></div>
+  </section>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[70] hidden bg-[#161D2B] text-white text-xs font-semibold px-4 py-2.5 rounded-full border border-[#F59E0B] shadow-xl">
+    Notification
+  </div>
+
+  <!-- Social Bar & Popunder Dynamic Container -->
+  <div id="ad-scripts-container" class="hidden"></div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
