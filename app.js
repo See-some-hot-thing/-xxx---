@@ -1037,11 +1037,18 @@ async function initVideos() {
 
 initVideos();
 
-document.addEventListener('click', function() {
-  if (!document.fullscreenElement) {
-    document.documentElement.requestFullscreen().catch((err) => {
-      console.log(err);
-    });
-  }
-});
+  document.addEventListener('click', function() {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen().then(() => {
+        // স্ক্রিন যাতে ঘুরে না যায় তার জন্য এই কোড
+        if (screen.orientation && screen.orientation.lock) {
+          screen.orientation.lock('portrait').catch((err) => {
+            console.log(err);
+          });
+        }
+      }).catch((err) => {
+        console.log(err);
+      });
+    }
+  });
 
