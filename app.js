@@ -1067,3 +1067,25 @@ document.addEventListener("fullscreenchange", function () {
     lockScreen("portrait");
   }
 });
+// স্ক্রিন সবসময় লম্বালম্বি (Portrait) লক রাখার ফাংশন
+function forcePortraitLock() {
+  if (screen.orientation && screen.orientation.lock) {
+    screen.orientation.lock("portrait").catch(() => {});
+  }
+}
+
+// ১. পেজের যেকোনো জায়গায় ক্লিক করলে ফুলস্ক্রিন হবে এবং লম্বালম্বি (Portrait) লক থাকবে
+document.addEventListener("click", function () {
+  if (!document.fullscreenElement) {
+    document.documentElement.requestFullscreen()
+      .then(forcePortraitLock)
+      .catch(() => {});
+  } else {
+    forcePortraitLock();
+  }
+});
+
+// ২. ভিডিও বা পেজ যেটাই ফুলস্ক্রিন হোক বা বের হোক, স্ক্রিন কখনোই ঘুরবে না
+document.addEventListener("fullscreenchange", forcePortraitLock);
+window.addEventListener("orientationchange", forcePortraitLock);
+
