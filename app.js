@@ -243,16 +243,21 @@ async function toggleFullscreen(e) {
     returnMiniToTopVideo();
     return;
   }
+
+  // ফুলস্ক্রিন থেকে বের হতে চাইলে
   if (document.fullscreenElement === box) {
     if (document.exitFullscreen) {
       await document.exitFullscreen().catch(() => {});
     }
+    forcePortrait();
   } else {
-    if (document.fullscreenElement) {
+    // আগে থেকে পুরো পেজ ফুলস্ক্রিন থাকলে সেটি বন্ধ না করেই ভিডিও ফুলস্ক্রিন দিন
+    if (document.fullscreenElement && document.fullscreenElement !== box) {
       await document.exitFullscreen().catch(() => {});
     }
     if (box && box.requestFullscreen) {
       await box.requestFullscreen().catch(() => {});
+      forcePortrait(); // ভিডিও ফুলস্ক্রিন হওয়ার সাথে সাথেই Portrait লক করবে
     }
   }
   showControlsAndAutoHide();
@@ -1041,54 +1046,28 @@ async function initVideos() {
 
 initVideos();
 
-// ==========================================
-// FULLSCREEN & ORIENTATION LOCK HANDLING
-// ==========================================
-let justExitedVideoFullscreen = false;
-
-function lockScreen(mode) {
-  try {
-    if (screen.orientation && typeof screen.orientation.lock === "function") {
-      screen.orientation.lock(mode).catch(() => {});
-    }
-  } catch (err) {}
+// স্ক্রিন সবসময় লম্বালম্বি (Portrait) লক রাখার ফাংশন
+function forcePortrait() {
+  if (screen.orientation && screen.orientation.lock) {
+    screen.orientation.lock("portrait").catch(() => {});
+  }
 }
 
-function unlockScreen() {
-  try {
-    if (screen.orientation && typeof screen.orientation.unlock === "function") {
-      screen.orientation.unlock();
-    }
-  } catch (err) {}
-}
-
-document.addEventListener("click", function (e) {
-  if (e.target.closest("#player-box")) return;
-  if (justExitedVideoFullscreen) return;
-
+// ১. পেজের যেকোনো জায়গায় ক্লিক করলে ফুলস্ক্রিন হবে এবং সাথে সাথে Portrait লক হবে
+document.addEventListener("click", function () {
   if (!document.fullscreenElement) {
-    document.documentElement
-      .requestFullscreen()
-      .then(() => {
-        lockScreen("portrait");
-      })
-      .catch(() => {});
+    document.documentElement.requestFullscreen().then(() => {
+      forcePortrait();
+    }).catch(() => {});
+  } else {
+    forcePortrait();
   }
 });
 
+// ২. ফুলস্ক্রিনে ঢুকলে বা বের হলে ব্রাউজার রিসেট হওয়ার পরপরই আবার Portrait লক করবে
 document.addEventListener("fullscreenchange", function () {
-  const fsElement = document.fullscreenElement;
-
-  if (fsElement && fsElement.id === "player-box") {
-    justExitedVideoFullscreen = false;
-    lockScreen("landscape");
-  } else {
-    justExitedVideoFullscreen = true;
-    unlockScreen();
-    lockScreen("portrait");
-
-    setTimeout(() => {
-      justExitedVideoFullscreen = false;
-    }, 1200);
-  }
+  forcePortrait();
+  // ব্রাউজার ফুলস্ক্রিন থেকে বের হওয়ার পর ১০০ মিলিসেকেন্ড সময় নেয়, তাই নিশ্চিত হতে আরেকবার লক করা হলো
+  setTimeout(forcePortrait, 100);
+  setTimeout(forcePortrait, 300);
 });
