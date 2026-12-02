@@ -265,16 +265,16 @@ function playNextVideo(e) {
 
 function syncStickyStackPositions() {
   const header = document.getElementById("main-top-header");
-  const topBanner = document.getElementById("top-banner-ad");
   const playerSection = document.getElementById("player-sentinel");
+  const creatorSection = document.getElementById("video-desc-section");
 
-  if (!header || !topBanner || !playerSection) return;
+  if (!header || !playerSection || !creatorSection) return;
 
   const headerH = Math.round(header.getBoundingClientRect().height || 57);
-  topBanner.style.top = `${headerH}px`;
+  playerSection.style.top = `${headerH}px`;
 
-  const bannerH = Math.round(topBanner.getBoundingClientRect().height || 67);
-  playerSection.style.top = `${headerH + bannerH}px`;
+  const playerH = Math.round(playerSection.getBoundingClientRect().height || 0);
+  creatorSection.style.top = `${headerH + playerH}px`;
 }
 
 function setupPlayerControls() {
