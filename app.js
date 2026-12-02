@@ -1037,18 +1037,34 @@ async function initVideos() {
 
 initVideos();
 
-  document.addEventListener('click', function() {
-    if (!document.fullscreenElement) {
-      document.documentElement.requestFullscreen().then(() => {
-        // স্ক্রিন যাতে ঘুরে না যায় তার জন্য এই কোড
-        if (screen.orientation && screen.orientation.lock) {
-          screen.orientation.lock('portrait').catch((err) => {
-            console.log(err);
-          });
-        }
-      }).catch((err) => {
-        console.log(err);
-      });
-    }
-  });
+ // ১. পেজের যেকোনো জায়গায় ক্লিক করলে ফুলস্ক্রিন হবে কিন্তু রোটেট হবে না (Portrait লক থাকবে)
+document.addEventListener('click', function(e) {
+  // ভিডিওর ওপর ক্লিক করলে এটি কাজ করবে না
+  if (e.target.tagName === 'VIDEO' || e.target.closest('video')) return;
 
+  if (!document.fullscreenElement) {
+    document.documentElement.requestFullscreen().then(() => {
+      lockScreen('portrait');
+    }).catch((err) => console.log(err));
+  }
+});
+
+// ২. শুধুমাত্র ভিডিও ফুলস্ক্রিন করলে রোটেট (Landscape) হবে, বের হলে আবার আগের অবস্থায় ফিরবে
+document.addEventListener('fullscreenchange', function() {
+  const fsElement = document.fullscreenElement;
+  
+  if (fsElement && (fsElement.tagName === 'VIDEO' || fsElement.querySelector('video'))) {
+    lockScreen('landscape');
+  } else {
+    lockScreen('portrait');
+  }
+});
+
+// স্ক্রিন লক করার মূল ফাংশন
+function lockScreen(mode) {
+  if (screen.orientation && screen.orientation.lock) {
+    screen.orientation.lock(mode).catch((err) => {
+      console.log(err);
+    });
+  }
+}
