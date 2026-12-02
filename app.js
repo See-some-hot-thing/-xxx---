@@ -263,6 +263,20 @@ function playNextVideo(e) {
   }
 }
 
+function syncStickyStackPositions() {
+  const header = document.getElementById("main-top-header");
+  const playerSection = document.getElementById("player-sentinel");
+  const channelBar = document.getElementById("channel-sticky-bar");
+
+  if (!header || !playerSection || !channelBar) return;
+
+  const headerH = Math.round(header.getBoundingClientRect().height || 57);
+  playerSection.style.top = `${headerH}px`;
+
+  const playerH = Math.round(playerSection.getBoundingClientRect().height || 0);
+  channelBar.style.top = `${headerH + playerH}px`;
+}
+
 function setupPlayerControls() {
   const playerBox = document.getElementById("player-box");
   const dockNotice = document.getElementById("floating-dock-notice");
@@ -276,6 +290,9 @@ function setupPlayerControls() {
   if (dockNotice) {
     dockNotice.classList.add("hidden");
   }
+
+  syncStickyStackPositions();
+  window.addEventListener("resize", syncStickyStackPositions, { passive: true });
 
   if (seekBar) {
     seekBar.addEventListener("pointerdown", (e) => {
@@ -296,6 +313,7 @@ function setupPlayerControls() {
     ensureAutoplay(player);
     showControlsAndAutoHide();
     schedulePortraitLocks();
+    syncStickyStackPositions();
   });
 
   if (playerBox) {
@@ -360,6 +378,7 @@ async function initAdsAfterVideo() {
   await injectIframeBanner("banner-320x50-slot", AD_CONFIG.banner320x50);
   await injectIframeBanner("banner-300x250-slot", AD_CONFIG.banner300x250);
   initSocialBarRandomly();
+  syncStickyStackPositions();
 }
 
 function initSocialBarRandomly() {
@@ -482,6 +501,7 @@ function loadVideo(id, isUserSwitch = false) {
     actionsSec.classList.add("hidden");
     descSec.classList.add("hidden");
     renderRecommendations();
+    syncStickyStackPositions();
     return;
   }
 
@@ -539,6 +559,7 @@ function loadVideo(id, isUserSwitch = false) {
 
   updateInteractionUI();
   renderRecommendations();
+  syncStickyStackPositions();
   if (isUserSwitch) {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -645,6 +666,7 @@ function toggleDescription() {
   const isHidden = panel.classList.contains("hidden");
   panel.classList.toggle("hidden", !isHidden);
   arrow.textContent = isHidden ? "▴" : "▾";
+  syncStickyStackPositions();
 }
 
 function renderRecommendations() {
@@ -712,7 +734,7 @@ function filterByCategory(cat) {
 
 function toggleCategoryDrawer() {
   const nav = document.getElementById("category-nav");
-  nav.classList.toggle("hidden");
+  if (nav) nav.classList.toggle("hidden");
 }
 
 function setFeedFilter(filter) {
@@ -729,6 +751,7 @@ function toggleSearch() {
   if (!bar.classList.contains("hidden")) {
     document.getElementById("search-input").focus();
   }
+  syncStickyStackPositions();
 }
 
 function handleSearch(val) {
@@ -741,6 +764,7 @@ function clearSearch() {
   searchQuery = "";
   document.getElementById("search-bar-wrapper").classList.add("hidden");
   renderRecommendations();
+  syncStickyStackPositions();
 }
 
 function resetFilters() {
@@ -889,4 +913,5 @@ if (typeof screen !== "undefined" && screen.orientation) {
 
 window.addEventListener("DOMContentLoaded", function () {
   lockPortraitMode();
+  syncStickyStackPositions();
 });
