@@ -1,0 +1,60 @@
+html {
+  scroll-behavior: smooth;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.line-clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Dark Theme Category & Tag Pills */
+.vs-pill {
+  background-color: #182030;
+  color: #cbd5e1;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 5px;
+  white-space: nowrap;
+  border: 1px solid #2A3548;
+  transition: all 0.15s ease;
+}
+
+.vs-pill.active,
+.vs-pill:hover {
+  background-color: #F59E0B;
+  color: #0B0E14;
+  border-color: #F59E0B;
+}
+
+video::-internal-media-controls-download-button {
+  display: none;
+}
+
+video::-webkit-media-controls-enclosure {
+  overflow: hidden;
+}
+
+/* Hide unintended external browser/extension play overlays on video */
+#player-box video::-webkit-media-controls-overlay-play-button,
+#player-box video::-webkit-media-controls-start-playback-button,
+#player-box video::-webkit-media-controls-panel {
+  display: none !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+#player-box > *:not(video):not(#video-buffering):not(#full-video-controller):not(#empty-player-placeholder) {
+  display: none !important;
+}
